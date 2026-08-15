@@ -1,4 +1,6 @@
-# Woolworths eReceipt parser
+# Bingbong
+
+## Woolworths eReceipt parser
 
 `woolies_parser.py` line-items every product in a Woolworths (Everyday Rewards)
 PDF eReceipt into spreadsheet-ready rows.
@@ -53,3 +55,34 @@ best-effort `item` row **and a warning is printed**. Because such a stray row
 throws off the unit count, the units reconciliation fails loudly too — so the
 error is caught by both the warning and validation rather than silently
 corrupting output.
+
+## Horse racing form puller
+
+`punting_form.py` fetches Australian horse racing form data (per-horse last
+10 runs, ratings, etc.) from the [Punting Form](https://www.puntingform.com.au/)
+API and dumps it as JSON or a flattened, spreadsheet-ready CSV.
+
+### Requirements
+- Python 3 (stdlib only)
+- A Punting Form API key — the API is available from their Starter plan
+  ($59/mo) up; email support@puntingform.com.au to get a key. The free tier
+  is web-only and doesn't include API access.
+
+### Usage
+```sh
+export PUNTINGFORM_API_KEY=your-key-here
+./punting_form.py --meeting-id 12345 -o form.csv   # CSV
+./punting_form.py --race-id 67890 --json           # raw JSON to stdout
+./punting_form.py --date 2026-08-15 --track Randwick
+```
+
+### Caveat
+Only the `/form/form` endpoint is wired up, and its exact response schema
+wasn't verified against live docs (network access to `docs.puntingform.com.au`
+wasn't available while writing this). Rather than assume field names, the
+CSV export walks the JSON and flattens whichever list of per-record dicts is
+largest — so it produces correct spreadsheet rows regardless of the exact
+schema, with columns named after whatever keys the API actually returns.
+Check [docs.puntingform.com.au](https://docs.puntingform.com.au/reference/form-1)
+against the real response once you have a key, in case parameter names
+(`meetingId`/`raceId`/`date`/`track`, `apiKey`) need adjusting.
